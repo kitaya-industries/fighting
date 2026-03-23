@@ -25,11 +25,9 @@ body {
   font-family: 'Baloo 2', cursive;
   background: radial-gradient(ellipse at 30% 20%, #1f0840 0%, #0d0520 60%);
   min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  overflow-x: hidden;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
   transition: background 2s;
 }
 body.happy { background: radial-gradient(ellipse at 50% 30%, #ffcce0 0%, #ffb3d9 100%) !important; }
@@ -588,11 +586,14 @@ body.happy #ground { background: linear-gradient(180deg, #ff99cc 0%, #ff6db3 100
   align-items:center; justify-content:center;
   opacity:0; transition:opacity 1.2s;
   pointer-events:none; z-index:60;
+  background: linear-gradient(160deg, rgba(255,220,240,0.97) 0%, rgba(255,180,220,0.98) 100%);
+  border-radius: 16px;
+  padding: 20px 24px;
 }
 #end.show { opacity:1; pointer-events:all; }
 #end-title {
   font-family:'Fredoka One',cursive;
-  font-size:2.6rem;
+  font-size:2.2rem;
   background:linear-gradient(135deg,#ff6bae,#c44bdc,#ffb3d9,#ff6bae);
   -webkit-background-clip:text; -webkit-text-fill-color:transparent;
   background-size:300%; animation:gradMove 2s linear infinite;
@@ -600,9 +601,9 @@ body.happy #ground { background: linear-gradient(180deg, #ff99cc 0%, #ff6db3 100
   filter:drop-shadow(0 2px 8px rgba(255,100,180,.4));
 }
 @keyframes gradMove { 0%{background-position:0%} 100%{background-position:300%} }
-#end-sub { font-size:1.05rem; color:#c44bdc; margin-top:14px; text-align:center; line-height:1.7; max-width:340px; font-weight:700; }
+#end-sub { font-size:0.95rem; color:#7b0080; margin-top:10px; text-align:center; line-height:1.6; max-width:340px; font-weight:700; }
 #replay {
-  margin-top:22px;
+  margin-top:14px;
   background:linear-gradient(135deg,#ff6bae,#c44bdc);
   border:none; color:white;
   font-family:'Baloo 2',cursive; font-size:1rem; font-weight:800;
@@ -730,8 +731,8 @@ body.happy .cloud { opacity:0.55; }
   transform: translateX(-50%);
   font-family: 'Fredoka One', cursive;
   font-size: 1.55rem;
-  color: #ff6bae;
-  text-shadow: 0 0 18px rgba(255,80,160,.9);
+  color: #cc007a;
+  text-shadow: 0 0 18px rgba(255,80,160,.6);
   white-space: nowrap;
   opacity: 0;
   transition: opacity 0.6s;
@@ -913,7 +914,7 @@ function scaleStage() {
   const scaleY = vh / 580;
   const scale = Math.min(scaleX, scaleY, 1);
   stage.style.transform = 'scale(' + scale + ')';
-  wrap.style.height = Math.ceil(560 * scale) + 'px';
+  wrap.style.height = Math.ceil(570 * scale) + 'px';
   wrap.style.minHeight = 'unset';
 }
 scaleStage();
@@ -1245,6 +1246,17 @@ async function startBattle(){
   spawnSparkles(480, 240, 14);
 
   await wait(2200);
+  // Hide battle elements so end screen is clean
+  hero.style.opacity = '0';
+  hero.style.transition = 'opacity 0.8s';
+  khushu.style.opacity = '0';
+  khushu.style.transition = 'opacity 0.8s';
+  $('kiss-heart').style.opacity = '0';
+  $('kiss-heart').style.transition = 'opacity 0.8s';
+  $('kiss-label').style.opacity = '0';
+  $('hp-bars').style.opacity = '0';
+  $('message').style.opacity = '0';
+  await wait(500);
   $('end').classList.add('show');
 }
 </script>
