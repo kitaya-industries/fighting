@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💖 Munnu fights for Khushu 💖</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+:root {
+  --pink: #ff6bae;
+  --deep-pink: #e91e8c;
+  --red: #ff1744;
+  --dark-red: #b71c1c;
+  --purple: #7c3aed;
+  --yellow: #ffd600;
+  --mint: #00e5cc;
+  --bg1: #0d0520;
+  --bg2: #1a0535;
+  --happy1: #ff80bf;
+  --happy2: #ffb3d9;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Baloo 2', cursive;
+  background: radial-gradient(ellipse at 30% 20%, #1f0840 0%, #0d0520 60%);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: background 2s;
+}
+body.happy { background: radial-gradient(ellipse at 50% 30%, #ffcce0 0%, #ffb3d9 100%) !important; }
+
+/* ── CANVAS STARS ── */
+#starCanvas { position:fixed; inset:0; pointer-events:none; z-index:0; }
+body.happy #starCanvas { opacity:0; transition: opacity 2s; }
+
+/* ── STAGE ── */
+#stage {
+  width: 760px;
+  max-width: 99vw;
+  height: 560px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── TITLE ── */
+#top-title {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.4rem;
+  color: var(--pink);
+  text-shadow: 0 0 18px rgba(255,107,174,0.7);
+  white-space: nowrap;
+  letter-spacing: 1px;
+}
+
+/* ── MESSAGE BOX ── */
+#message {
+  position: absolute;
+  top: 42px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255,255,255,0.10);
+  backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(255,255,255,0.25);
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 700;
+  padding: 8px 26px;
+  border-radius: 50px;
+  white-space: nowrap;
+  text-shadow: 0 1px 6px rgba(0,0,0,0.4);
+  transition: opacity 0.3s;
+  z-index: 30;
+}
+
+/* ── HP BARS ── */
+#hp-bars {
+  position: absolute;
+  top: 88px;
+  width: 88%;
+  left: 6%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  opacity: 0;
+  transition: opacity 0.6s;
+  z-index: 30;
+}
+#hp-bars.show { opacity: 1; }
+.hp-block { flex:1; }
+.hp-name { font-size: 0.72rem; font-weight: 800; color: rgba(255,255,255,0.75); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 3px; }
+.hp-name.right { text-align: right; }
+.hp-bar { height: 11px; border-radius: 10px; background: rgba(255,255,255,0.12); overflow: hidden; }
+.hp-fill { height: 100%; border-radius: 10px; transition: width 0.7s cubic-bezier(.4,0,.2,1); }
+#v-fill { background: linear-gradient(90deg, #ff1744, #ff6060); width: 100%; }
+#h-fill { background: linear-gradient(90deg, #a8edea, #fed6e3); width: 100%; }
+#hp-bars .hp-block:last-child .hp-bar { direction: rtl; }
+.vs-label {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.3rem;
+  color: var(--yellow);
+  text-shadow: 0 0 12px #ff9500;
+  padding: 0 14px;
+  animation: vsPulse 0.8s ease-in-out infinite alternate;
+  flex-shrink: 0;
+}
+@keyframes vsPulse { from{transform:scale(.9)} to{transform:scale(1.15)} }
+
+/* ── GROUND ── */
+#ground {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 90px;
+  background: linear-gradient(180deg, #1a0035 0%, #0d001f 100%);
+  border-top: 2px solid #3d0060;
+  border-radius: 0 0 16px 16px;
+  transition: background 2s, border-color 2s;
+  z-index: 2;
+}
+body.happy #ground { background: linear-gradient(180deg, #ff99cc 0%, #ff6db3 100%); border-color: #ff4da6; }
+
+/* Grid lines on ground */
+#ground::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(90deg, transparent, transparent 59px, rgba(255,255,255,0.04) 60px),
+    repeating-linear-gradient(0deg, transparent, transparent 44px, rgba(255,255,255,0.04) 45px);
+}
+
+/* ── VILLAIN ── */
+#villain {
+  position: absolute;
+  bottom: 90px;
+  right: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 10;
+  transform: scale(0);
+}
+#villain.spawn { animation: spawnVillain 0.7s cubic-bezier(.34,1.56,.64,1) forwards; }
+@keyframes spawnVillain { to { transform: scale(1); } }
+#villain.idle { animation: villainIdle 1.8s ease-in-out infinite; }
+@keyframes villainIdle { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-8px) scale(1.02)} }
+#villain.hit { animation: villainHit 0.35s ease-out forwards; }
+@keyframes villainHit { 0%{transform:translateX(0) scale(1)} 30%{transform:translateX(22px) scale(0.9) rotate(5deg)} 60%{transform:translateX(-8px)} 100%{transform:translateX(0) scale(1)} }
+#villain.die { animation: villainDie 1.2s ease-in forwards; }
+@keyframes villainDie { 0%{transform:scale(1) rotate(0) opacity:1} 40%{transform:scale(0.6) rotate(-20deg);opacity:0.6} 100%{transform:scale(0) rotate(-45deg);opacity:0} }
+
+.v-body {
+  width: 130px; height: 150px;
+  background: radial-gradient(circle at 38% 35%, #ff4060, #8b0020);
+  border-radius: 50% 50% 45% 45% / 55% 55% 45% 45%;
+  position: relative;
+  box-shadow: 0 0 40px rgba(200,0,50,0.8), inset 0 -15px 25px rgba(0,0,0,0.4);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  animation: blobPulse 1.5s ease-in-out infinite;
+}
+@keyframes blobPulse {
+  0%,100%{border-radius: 50% 50% 45% 45% / 55% 55% 45% 45%}
+  33%{border-radius: 45% 55% 50% 50% / 50% 50% 55% 45%}
+  66%{border-radius: 55% 45% 40% 60% / 45% 55% 50% 50%}
+}
+
+.v-eyes { display:flex; gap:20px; margin-bottom:8px; }
+.v-eye {
+  width: 26px; height: 30px;
+  background: #100000;
+  border-radius: 50%;
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 10px rgba(255,0,0,0.8);
+}
+.v-eye::after { content:''; width:9px; height:9px; background:#ff2200; border-radius:50%; box-shadow:0 0 8px #ff0000; }
+.v-eye::before { content:''; position:absolute; top:-9px; width:30px; height:6px; background:#6b0000; border-radius:4px; }
+.v-eye:first-child::before { transform:rotate(-18deg); }
+.v-eye:last-child::before { transform:rotate(18deg); }
+
+.v-mouth { width:60px; height:24px; background:#100000; border-radius:0 0 40px 40px; overflow:hidden; margin-top:4px; position:relative; }
+.v-mouth::after { content:''; position:absolute; bottom:3px; left:5px; width:50px; height:12px;
+  background: repeating-linear-gradient(90deg, #ff3344 0 7px, #100000 7px 12px);
+  border-radius:0 0 12px 12px;
+}
+.v-arm { position:absolute; width:36px; height:14px; background:#8b0020; border-radius:10px; top:52%; }
+.v-arm.L { left:-33px; transform:rotate(25deg); }
+.v-arm.R { right:-33px; transform:rotate(-25deg); }
+
+.v-aura {
+  position:absolute; width:200px; height:200px; border-radius:50%;
+  background: radial-gradient(circle, rgba(180,0,40,.35) 0%, transparent 70%);
+  top:50%; left:50%; transform:translate(-50%,-50%);
+  animation: auraBreath 2s ease-in-out infinite; z-index:-1;
+}
+@keyframes auraBreath { 0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.7} 50%{transform:translate(-50%,-50%) scale(1.4);opacity:.2} }
+
+.v-drip { position:absolute; bottom:-16px; width:11px; height:0; background:#8b0020; border-radius:0 0 50% 50%; animation:dripAnim 1.4s ease-in infinite; }
+.v-drip:nth-child(1){left:22%;animation-delay:0s}
+.v-drip:nth-child(2){left:48%;animation-delay:.5s}
+.v-drip:nth-child(3){left:72%;animation-delay:1s}
+@keyframes dripAnim { 0%{height:0;opacity:1} 70%{height:22px;opacity:1} 100%{height:24px;opacity:0} }
+
+.v-label { font-size:.8rem; font-weight:900; color:#ff6080; text-shadow:0 0 12px #ff0040; margin-top:8px; letter-spacing:1px; text-transform:uppercase; }
+
+/* villain speech bubble */
+.v-bubble {
+  position:absolute;
+  top:-55px; left:50%;
+  transform:translateX(-50%);
+  background:#1a0008;
+  border:2px solid #ff1744;
+  color:#ff6080;
+  font-size:.75rem; font-weight:800;
+  padding:6px 14px;
+  border-radius:16px;
+  white-space:nowrap;
+  opacity:0;
+  transition:opacity .3s;
+}
+.v-bubble::after { content:''; position:absolute; bottom:-10px; left:50%; transform:translateX(-50%); border:5px solid transparent; border-top-color:#ff1744; }
+.v-bubble.show { opacity:1; }
+
+/* ── HERO (MUNNU) ── */
+#hero {
+  position: absolute;
+  bottom: 90px;
+  left: -220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 10;
+  transition: left 1.1s cubic-bezier(.34,1.2,.64,1);
+}
+#hero.enter { left: 110px; }
+#hero.idle-anim { animation: heroIdle 1.6s ease-in-out infinite; }
+@keyframes heroIdle { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+
+/* PUNCH LEFT */
+#hero.punch {
+  animation: heroPunch 0.45s ease-out forwards;
+}
+@keyframes heroPunch {
+  0%{transform:translateX(0) scaleX(1)}
+  30%{transform:translateX(60px) scaleX(1.05)}
+  50%{transform:translateX(70px) scaleX(1.08)}
+  80%{transform:translateX(40px)}
+  100%{transform:translateX(0)}
+}
+
+/* KICK */
+#hero.kick {
+  animation: heroKick 0.5s ease-out forwards;
+}
+@keyframes heroKick {
+  0%{transform:translateX(0) rotate(0)}
+  25%{transform:translateX(30px) rotate(-8deg)}
+  50%{transform:translateX(80px) rotate(-12deg)}
+  80%{transform:translateX(30px) rotate(-4deg)}
+  100%{transform:translateX(0) rotate(0)}
+}
+
+/* JUMP ATTACK */
+#hero.jump {
+  animation: heroJump 0.7s cubic-bezier(.34,1.4,.64,1) forwards;
+}
+@keyframes heroJump {
+  0%{transform:translate(0,0)}
+  35%{transform:translate(50px,-60px) rotate(-10deg)}
+  55%{transform:translate(80px,-80px) rotate(-15deg)}
+  80%{transform:translate(50px,-20px)}
+  100%{transform:translate(0,0)}
+}
+
+/* SPIN ATTACK */
+#hero.spin {
+  animation: heroSpin 0.6s ease-in-out forwards;
+}
+@keyframes heroSpin {
+  0%{transform:translateX(0) rotate(0)}
+  30%{transform:translateX(40px) rotate(180deg)}
+  60%{transform:translateX(70px) rotate(360deg)}
+  100%{transform:translateX(0) rotate(360deg)}
+}
+
+/* CELEBRATE */
+#hero.celebrate {
+  animation: heroCelebrate 0.6s ease-in-out infinite alternate;
+}
+@keyframes heroCelebrate {
+  from{transform:translateY(0) rotate(-5deg) scale(1)}
+  to{transform:translateY(-20px) rotate(5deg) scale(1.08)}
+}
+
+/* VILLAIN ATTACK REACTION */
+#hero.hit { animation: heroHurt 0.4s ease-out forwards; }
+@keyframes heroHurt { 0%{transform:translateX(0)} 30%{transform:translateX(-20px)} 60%{transform:translateX(5px)} 100%{transform:translateX(0)} }
+
+/* Hero face */
+.h-face {
+  width: 76px; height: 72px;
+  background: linear-gradient(160deg, #ffe0c0, #ffd4a8);
+  border-radius: 50% 50% 45% 45%;
+  position: relative;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+  z-index: 3;
+}
+.h-eyes { display:flex; gap:14px; margin-bottom:5px; }
+.h-eye { width:14px; height:16px; background:#2d1052; border-radius:50%; position:relative; }
+.h-eye::after { content:''; position:absolute; top:2px; right:2px; width:5px; height:5px; background:white; border-radius:50%; }
+
+/* Determined eyes during fight */
+#hero.punch .h-eye, #hero.kick .h-eye, #hero.jump .h-eye, #hero.spin .h-eye {
+  /* squint */
+}
+
+.h-blush { position:absolute; width:16px; height:9px; background:rgba(255,120,140,.5); border-radius:50%; top:54%; }
+.h-blush.L { left:7px; }
+.h-blush.R { right:7px; }
+.h-smile { width:26px; height:13px; border-bottom:3px solid #b06070; border-radius:0 0 50% 50%; }
+
+/* Hair */
+.h-hair {
+  position:absolute; top:-38px;
+  width:82px; height:44px;
+  background: linear-gradient(150deg, #1a0050, #3d0080);
+  border-radius:50% 50% 0 0;
+  z-index:2;
+}
+.h-hair::before { content:''; position:absolute; right:-12px; top:8px; width:22px; height:36px; background:#2a0060; border-radius:50%; transform:rotate(15deg); }
+.h-hair::after { content:'⭐'; position:absolute; top:-10px; left:28px; font-size:18px; animation:starGlow 2s ease-in-out infinite alternate; }
+@keyframes starGlow { from{filter:brightness(1)} to{filter:brightness(1.8) drop-shadow(0 0 6px gold)} }
+
+/* Body */
+.h-body {
+  width:78px; height:88px;
+  background: linear-gradient(160deg, #ff85b3, #e91e8c);
+  border-radius:38% 38% 32% 32%;
+  position:relative;
+  box-shadow:0 8px 24px rgba(233,30,140,.45);
+  display:flex; align-items:center; justify-content:center;
+  margin-top:-8px;
+  z-index:2;
+}
+
+/* Belt/detail */
+.h-body::before {
+  content:'M';
+  position:absolute;
+  top:50%; left:50%;
+  transform:translate(-50%,-50%);
+  font-family:'Fredoka One',cursive;
+  font-size:1.6rem;
+  color:rgba(255,255,255,0.25);
+}
+
+/* Cape */
+.h-cape {
+  position:absolute; bottom:-12px;
+  width:96px; height:56px;
+  background: linear-gradient(180deg, #c2006e, #8b0050);
+  border-radius:0 0 50% 50%;
+  z-index:1;
+  animation:capeFlow 1.2s ease-in-out infinite alternate;
+  transform-origin:top center;
+}
+@keyframes capeFlow { from{transform:skewX(-8deg) scaleY(.95)} to{transform:skewX(8deg) scaleY(1)} }
+
+/* Arms */
+.h-arm-L, .h-arm-R {
+  position:absolute;
+  width:20px; height:50px;
+  background: linear-gradient(180deg, #ff85b3, #e91e8c);
+  border-radius:10px;
+  top:8px;
+  transition: transform 0.2s;
+}
+.h-arm-L { left:-18px; transform-origin:top center; transform:rotate(20deg); }
+.h-arm-R { right:-18px; transform-origin:top center; transform:rotate(-20deg); }
+
+/* Fists */
+.h-fist-L, .h-fist-R {
+  position:absolute;
+  bottom:-6px;
+  width:20px; height:18px;
+  background:#ffd4a8;
+  border-radius:50% 50% 40% 40%;
+}
+
+/* Punch state arms */
+#hero.punch .h-arm-R { transform:rotate(-80deg) scaleY(1.2); }
+#hero.kick .h-arm-L { transform:rotate(-30deg); }
+#hero.kick .h-arm-R { transform:rotate(30deg); }
+#hero.jump .h-arm-L { transform:rotate(-50deg); }
+#hero.jump .h-arm-R { transform:rotate(-50deg); }
+#hero.spin .h-arm-L { transform:rotate(-60deg); }
+#hero.spin .h-arm-R { transform:rotate(60deg); }
+
+/* Legs */
+.h-legs { display:flex; gap:10px; margin-top:-4px; z-index:1; }
+.h-leg {
+  width:20px; height:38px;
+  background: linear-gradient(180deg, #e91e8c, #c2006e);
+  border-radius:6px 6px 10px 10px;
+  position:relative;
+  transition: transform 0.2s;
+}
+.h-leg::after { content:''; position:absolute; bottom:0; left:2px; width:16px; height:12px; background:#1a0040; border-radius:4px 4px 8px 8px; }
+
+/* kick leg animation */
+#hero.kick .h-legs .h-leg:last-child { transform:rotate(-60deg) translateX(10px); }
+#hero.jump .h-legs .h-leg { transform:rotate(30deg); }
+#hero.jump .h-legs .h-leg:last-child { transform:rotate(-30deg); }
+
+/* Hero speech bubble */
+.h-bubble {
+  position:absolute;
+  top:-52px; left:50%;
+  transform:translateX(-50%);
+  background:#0d0030;
+  border:2px solid var(--pink);
+  color:#ffb3d9;
+  font-size:.75rem; font-weight:800;
+  padding:6px 14px;
+  border-radius:16px;
+  white-space:nowrap;
+  opacity:0;
+  transition:opacity .3s;
+  z-index:50;
+}
+.h-bubble::after { content:''; position:absolute; bottom:-10px; left:50%; transform:translateX(-50%); border:5px solid transparent; border-top-color:var(--pink); }
+.h-bubble.show { opacity:1; }
+
+.h-label { font-size:.78rem; font-weight:900; color:#ff85b3; text-shadow:0 0 10px rgba(255,100,180,.9); margin-top:6px; letter-spacing:1px; text-transform:uppercase; white-space:nowrap; }
+
+/* ── KHUSHU PORTRAIT ── */
+#khushu {
+  position: absolute;
+  bottom: 92px;
+  right: -180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 5;
+  transition: right 1s ease, opacity 1s;
+  opacity: 0;
+}
+#khushu.enter { right: 20px; opacity: 1; }
+
+.k-face {
+  width: 64px; height: 60px;
+  background: linear-gradient(160deg, #ffe8d0, #ffdab8);
+  border-radius: 50% 50% 46% 46%;
+  position: relative;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  box-shadow: 0 3px 12px rgba(0,0,0,.2);
+}
+.k-hair {
+  position:absolute; top:-30px;
+  width:70px; height:34px;
+  background: linear-gradient(150deg, #3b0060, #6a00a0);
+  border-radius:50% 50% 0 0;
+}
+.k-hair::after { content:'🌸'; position:absolute; top:-14px; left:24px; font-size:15px; animation:sway 2s ease-in-out infinite alternate; }
+@keyframes sway { from{transform:rotate(-8deg)} to{transform:rotate(8deg)} }
+
+.k-eyes { display:flex; gap:12px; margin-bottom:4px; }
+.k-eye { width:11px; height:13px; background:#2d1052; border-radius:50%; position:relative; }
+.k-eye::after { content:''; position:absolute; top:2px; right:2px; width:4px; height:4px; background:white; border-radius:50%; }
+/* sad eyes on start */
+.k-eye.sad { transform: rotate(-10deg) scaleY(.7); }
+
+.k-blush { position:absolute; width:13px; height:7px; background:rgba(255,130,150,.5); border-radius:50%; top:52%; }
+.k-blush.L { left:5px; }
+.k-blush.R { right:5px; }
+.k-mouth-sad { width:20px; height:10px; border-top:3px solid #a06070; border-radius:50% 50% 0 0; margin-top:4px; }
+.k-mouth-happy { display:none; width:22px; height:12px; border-bottom:3px solid #c06070; border-radius:0 0 50% 50%; margin-top:4px; }
+
+.k-body {
+  width:56px; height:66px;
+  background: linear-gradient(160deg, #ffb3d4, #ff80bf);
+  border-radius:35% 35% 28% 28%;
+  position:relative;
+  margin-top:-6px;
+  box-shadow:0 6px 18px rgba(255,80,160,.3);
+}
+.k-label { font-size:.75rem; font-weight:900; color:#ffb3d9; text-shadow:0 0 8px rgba(255,100,180,.8); margin-top:6px; letter-spacing:1px; white-space:nowrap; }
+
+/* happy state */
+#khushu.happy-state .k-eye { animation: eyeSparkle .5s ease-in-out infinite alternate; }
+@keyframes eyeSparkle { from{transform:scaleY(1)} to{transform:scaleY(.7)} }
+#khushu.happy-state .k-mouth-sad { display:none; }
+#khushu.happy-state .k-mouth-happy { display:block; }
+#khushu.happy-state { animation: khushuHappy .6s ease-in-out infinite alternate; }
+@keyframes khushuHappy { from{transform:rotate(-5deg) translateY(0)} to{transform:rotate(5deg) translateY(-10px)} }
+
+/* heart above khushu */
+#khushu .k-hearts {
+  position:absolute;
+  top:-30px; font-size:1.2rem;
+  opacity:0;
+  transition:opacity .5s;
+  animation: heartFloat 1.5s ease-in-out infinite;
+}
+@keyframes heartFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+#khushu.happy-state .k-hearts { opacity:1; }
+
+/* ── BATTLE FX ── */
+.bfx {
+  position:absolute;
+  font-size:2.2rem;
+  font-weight:900;
+  pointer-events:none;
+  z-index:40;
+  animation:bfxAnim .9s ease-out forwards;
+}
+@keyframes bfxAnim {
+  0%{transform:scale(0) rotate(-15deg);opacity:1}
+  50%{transform:scale(1.5) rotate(8deg);opacity:1}
+  100%{transform:scale(1) translateY(-40px) rotate(5deg);opacity:0}
+}
+
+/* POW / SMACK text */
+.pow {
+  position:absolute;
+  font-family:'Fredoka One',cursive;
+  font-size:2.8rem;
+  pointer-events:none;
+  z-index:40;
+  animation:powAnim 0.7s cubic-bezier(.34,1.56,.64,1) forwards;
+  text-shadow:3px 3px 0 rgba(0,0,0,.4);
+}
+@keyframes powAnim {
+  0%{transform:scale(0) rotate(-20deg);opacity:0}
+  40%{transform:scale(1.3) rotate(10deg);opacity:1}
+  100%{transform:scale(1) rotate(5deg) translateY(-30px);opacity:0}
+}
+
+/* SCREEN FLASH */
+#flash {
+  position:absolute; inset:0;
+  background:white; opacity:0;
+  pointer-events:none; z-index:100;
+  border-radius:16px;
+}
+#flash.go { animation:flashAnim .35s ease-out forwards; }
+@keyframes flashAnim { 0%{opacity:.7} 100%{opacity:0} }
+
+/* ── SPARKLES ── */
+.sparkle {
+  position:absolute;
+  pointer-events:none;
+  z-index:50;
+  animation:sparkleFly 1.8s ease-out forwards;
+  font-size:1.3rem;
+}
+@keyframes sparkleFly {
+  0%{transform:translate(0,0) scale(0) rotate(0);opacity:1}
+  100%{transform:translate(var(--tx),var(--ty)) scale(1.2) rotate(var(--rot));opacity:0}
+}
+
+/* ── END SCREEN ── */
+#end {
+  position:absolute; inset:0;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  opacity:0; transition:opacity 1.2s;
+  pointer-events:none; z-index:60;
+}
+#end.show { opacity:1; pointer-events:all; }
+#end-title {
+  font-family:'Fredoka One',cursive;
+  font-size:2.6rem;
+  background:linear-gradient(135deg,#ff6bae,#c44bdc,#ffb3d9,#ff6bae);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-size:300%; animation:gradMove 2s linear infinite;
+  text-align:center; line-height:1.2;
+  filter:drop-shadow(0 2px 8px rgba(255,100,180,.4));
+}
+@keyframes gradMove { 0%{background-position:0%} 100%{background-position:300%} }
+#end-sub { font-size:1.05rem; color:#c44bdc; margin-top:14px; text-align:center; line-height:1.7; max-width:340px; font-weight:700; }
+#replay {
+  margin-top:22px;
+  background:linear-gradient(135deg,#ff6bae,#c44bdc);
+  border:none; color:white;
+  font-family:'Baloo 2',cursive; font-size:1rem; font-weight:800;
+  padding:13px 36px; border-radius:50px; cursor:pointer;
+  box-shadow:0 8px 24px rgba(196,75,220,.45);
+  transition:transform .2s, box-shadow .2s;
+}
+#replay:hover { transform:translateY(-4px); box-shadow:0 14px 30px rgba(196,75,220,.6); }
+
+/* ── START BTN ── */
+#startBtn {
+  position:absolute;
+  bottom:110px; left:50%;
+  transform:translateX(-50%);
+  background:linear-gradient(135deg,#ff6bae,#c44bdc);
+  border:none; color:white;
+  font-family:'Fredoka One',cursive; font-size:1.2rem;
+  padding:15px 44px; border-radius:50px; cursor:pointer;
+  box-shadow:0 8px 28px rgba(196,75,220,.55);
+  animation:btnPulse 1.5s ease-in-out infinite alternate;
+  z-index:50;
+  letter-spacing:1px;
+}
+@keyframes btnPulse {
+  from{box-shadow:0 8px 28px rgba(196,75,220,.4);transform:translateX(-50%) scale(1)}
+  to{box-shadow:0 12px 36px rgba(255,107,174,.75);transform:translateX(-50%) scale(1.04)}
+}
+
+/* floating hearts */
+.heart-float {
+  position:fixed; bottom:-20px;
+  font-size:1.3rem; pointer-events:none;
+  animation:heartUp 5s ease-in infinite;
+  opacity:0;
+}
+@keyframes heartUp {
+  0%{bottom:-20px;opacity:.9;transform:rotate(-10deg)}
+  50%{opacity:.5}
+  100%{bottom:105%;opacity:0;transform:rotate(10deg)}
+}
+
+/* clouds */
+.cloud {
+  position:absolute; background:white; border-radius:50px;
+  opacity:0; transition:opacity 2s; top:40px;
+  animation:cloudDrift linear infinite;
+}
+body.happy .cloud { opacity:0.55; }
+@keyframes cloudDrift { from{transform:translateX(-150px)} to{transform:translateX(850px)} }
+
+/* glow rings on hit */
+.ring {
+  position:absolute; border-radius:50%;
+  border:3px solid rgba(255,200,0,.8);
+  pointer-events:none; z-index:35;
+  animation:ringExp .6s ease-out forwards;
+}
+@keyframes ringExp {
+  0%{width:10px;height:10px;opacity:1;margin:-5px}
+  100%{width:100px;height:100px;opacity:0;margin:-50px}
+}
+
+/* ── KISS SCENE ── */
+#hero.move-kiss { left: 230px !important; }
+#hero.lean-right {
+  transform: rotate(16deg) !important;
+  transition: transform 0.7s cubic-bezier(.34,1.2,.64,1) !important;
+}
+#khushu.move-kiss { right: 195px !important; }
+#khushu.lean-left {
+  transform: rotate(-16deg) !important;
+  transition: transform 0.7s cubic-bezier(.34,1.2,.64,1) !important;
+  animation: none !important;
+}
+
+/* eye close for kiss */
+.eye-close {
+  height: 4px !important;
+  border-radius: 4px !important;
+  background: #2d1052 !important;
+  transition: all 0.3s !important;
+}
+.eye-close::after { display: none !important; }
+
+/* eyelashes when closed */
+.eye-close::before {
+  content: '' !important;
+  position: absolute !important;
+  bottom: -4px !important;
+  left: 1px !important;
+  width: 100% !important;
+  height: 3px !important;
+  background: rgba(80,20,80,0.4) !important;
+  border-radius: 0 0 3px 3px !important;
+  display: block !important;
+}
+
+/* big heart between them */
+#kiss-heart {
+  position: absolute;
+  bottom: 208px;
+  left: 50%;
+  transform: translateX(-50%) scale(0);
+  font-size: 4.5rem;
+  z-index: 36;
+  pointer-events: none;
+  filter: drop-shadow(0 0 22px rgba(255,80,160,.95));
+  transition: transform 0.7s cubic-bezier(.34,1.56,.64,1);
+  animation: none;
+}
+#kiss-heart.bloom {
+  transform: translateX(-50%) scale(1);
+  animation: heartBeat 0.7s ease-in-out infinite alternate;
+}
+@keyframes heartBeat {
+  from { transform: translateX(-50%) scale(0.92); filter: drop-shadow(0 0 16px rgba(255,80,160,.8)); }
+  to   { transform: translateX(-50%) scale(1.1);  filter: drop-shadow(0 0 32px rgba(255,80,160,1)); }
+}
+
+/* kiss label */
+#kiss-label {
+  position: absolute;
+  bottom: 162px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.55rem;
+  color: #ff6bae;
+  text-shadow: 0 0 18px rgba(255,80,160,.9);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.6s;
+  z-index: 36;
+  letter-spacing: 2px;
+}
+#kiss-label.show { opacity: 1; }
+
+/* kiss sparkle ring */
+#kiss-ring {
+  position: absolute;
+  bottom: 195px; left: 50%;
+  transform: translateX(-50%);
+  width: 0; height: 0;
+  border-radius: 50%;
+  border: 0 solid rgba(255,130,180,.7);
+  pointer-events: none;
+  z-index: 34;
+  opacity: 0;
+}
+#kiss-ring.burst { animation: kissBurst 1s ease-out forwards; }
+@keyframes kissBurst {
+  0%   { width:0; height:0; border-width:6px; opacity:1; margin-left:0; margin-bottom:0; }
+  100% { width:160px; height:160px; border-width:2px; opacity:0; margin-left:-80px; margin-bottom:-80px; }
+}
+
+/* floating hearts from kiss */
+.heart-rain {
+  position: absolute;
+  pointer-events: none;
+  z-index: 38;
+  animation: heartRainUp var(--dur,2s) ease-out forwards;
+  font-size: 1.4rem;
+  bottom: 200px;
+}
+@keyframes heartRainUp {
+  0%   { transform: translateY(0) rotate(0deg) scale(0.6); opacity: 1; }
+  60%  { opacity: 0.8; }
+  100% { transform: translateY(-220px) rotate(var(--rot,20deg)) scale(1.1); opacity: 0; }
+}
+
+/* cheek blush intensifies */
+#khushu.kissing .k-blush,
+#hero.kissing .h-blush {
+  background: rgba(255,80,110,.75) !important;
+  width: 20px !important; height: 12px !important;
+  transition: all 0.4s;
+}
+</style>
+</head>
+<body>
+
+<canvas id="starCanvas"></canvas>
+
+<!-- Floating hearts -->
+<div id="heartsBg"></div>
+
+<!-- Clouds -->
+<div class="cloud" style="width:130px;height:45px;left:2%;animation-duration:13s;animation-delay:0s;"></div>
+<div class="cloud" style="width:85px;height:32px;left:25%;animation-duration:9s;animation-delay:3s;top:55px"></div>
+<div class="cloud" style="width:110px;height:38px;left:55%;animation-duration:15s;animation-delay:6s;top:25px"></div>
+
+<div id="stage">
+  <div id="flash"></div>
+
+  <!-- Title -->
+  <div id="top-title">💖 Munnu fights for Khushu 💖</div>
+
+  <!-- Message -->
+  <div id="message">🌸 A little something just for you, Khushu...</div>
+
+  <!-- HP bars -->
+  <div id="hp-bars">
+    <div class="hp-block">
+      <div class="hp-name">😈 Heavy Flow</div>
+      <div class="hp-bar"><div class="hp-fill" id="v-fill"></div></div>
+    </div>
+    <div class="vs-label">⚔️ VS</div>
+    <div class="hp-block" style="text-align:right">
+      <div class="hp-name right">Munnu 💪</div>
+      <div class="hp-bar"><div class="hp-fill" id="h-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- Ground -->
+  <div id="ground"></div>
+
+  <!-- VILLAIN -->
+  <div id="villain">
+    <div class="v-bubble" id="vBubble">Grr… I won't let her rest! 😡</div>
+    <div class="v-aura"></div>
+    <div class="v-body">
+      <div class="v-arm L"></div>
+      <div class="v-arm R"></div>
+      <div class="v-eyes">
+        <div class="v-eye"></div>
+        <div class="v-eye"></div>
+      </div>
+      <div class="v-mouth"></div>
+      <div class="v-drip"></div>
+      <div class="v-drip"></div>
+      <div class="v-drip"></div>
+    </div>
+    <div class="v-label">💢 Heavy Flow 💢</div>
+  </div>
+
+  <!-- HERO MUNNU -->
+  <div id="hero">
+    <div class="h-bubble" id="hBubble">I won't let you hurt Khushu!! 💪</div>
+    <div class="h-hair"></div>
+    <div class="h-face">
+      <div class="h-eyes"><div class="h-eye"></div><div class="h-eye"></div></div>
+      <div class="h-blush L"></div>
+      <div class="h-blush R"></div>
+      <div class="h-smile"></div>
+    </div>
+    <div class="h-body">
+      <div class="h-arm-L"><div class="h-fist-L"></div></div>
+      <div class="h-arm-R"><div class="h-fist-R"></div></div>
+      <div class="h-cape"></div>
+    </div>
+    <div class="h-legs">
+      <div class="h-leg"></div>
+      <div class="h-leg"></div>
+    </div>
+    <div class="h-label">⚡ MUNNU ⚡</div>
+  </div>
+
+  <!-- KHUSHU -->
+  <div id="khushu">
+    <div class="k-hearts">💖✨💕</div>
+    <div class="k-hair"></div>
+    <div class="k-face">
+      <div class="k-eyes">
+        <div class="k-eye sad" id="kEye1"></div>
+        <div class="k-eye sad" id="kEye2"></div>
+      </div>
+      <div class="k-blush L"></div>
+      <div class="k-blush R"></div>
+      <div class="k-mouth-sad" id="kSad"></div>
+      <div class="k-mouth-happy" id="kHappy"></div>
+    </div>
+    <div class="k-body"></div>
+    <div class="k-label">🌸 Khushu 🌸</div>
+  </div>
+
+  <!-- KISS SCENE elements -->
+  <div id="kiss-heart">💖</div>
+  <div id="kiss-ring"></div>
+  <div id="kiss-label">Munnu 💋 Khushu</div>
+
+  <!-- Start button -->
+  <button id="startBtn" onclick="startBattle()">⚔️ Munnu, Fight for Khushu! ⚔️</button>
+
+  <!-- End screen -->
+  <div id="end">
+    <div id="end-title">Munnu 💋 Khushu 🌸</div>
+    <div id="end-sub">
+      Heavy Flow never stood a chance against Munnu's love!<br>
+      You've got warm hugs 🫂, chocolates 🍫,<br>
+      a heating pad 🌡️ and my whole heart 💖<br><br>
+      <em style="color:#ff80bf;font-size:.95rem;">Feel better soon, Khushu. I love you! 🌷</em>
+    </div>
+    <button id="replay" onclick="location.reload()">🔄 Watch Again</button>
+  </div>
+</div>
+
+<script>
+// ── Stars ──
+const sc = document.getElementById('starCanvas');
+sc.width = window.innerWidth; sc.height = window.innerHeight;
+const sctx = sc.getContext('2d');
+for(let i=0;i<120;i++){
+  const x=Math.random()*sc.width, y=Math.random()*sc.height;
+  const r=Math.random()*1.8+.3;
+  sctx.beginPath(); sctx.arc(x,y,r,0,Math.PI*2);
+  sctx.fillStyle=`rgba(255,255,255,${Math.random()*.7+.3})`; sctx.fill();
+}
+
+// ── Floating hearts ──
+const hbg = document.getElementById('heartsBg');
+['💕','🌸','✨','💖','🌺','💗','⭐','🌷','💝'].forEach((e,i)=>{
+  const el=document.createElement('div');
+  el.className='heart-float'; el.textContent=e;
+  el.style.left=(5+i*11)+'%';
+  el.style.animationDelay=(i*.6)+'s';
+  el.style.animationDuration=(4+Math.random()*3)+'s';
+  hbg.appendChild(el);
+});
+
+// ── Helpers ──
+const $ = id => document.getElementById(id);
+const villain = $('villain'), hero = $('hero'), khushu = $('khushu');
+const vBubble = $('vBubble'), hBubble = $('hBubble');
+const vFill = $('v-fill'), hFill = $('h-fill');
+const msg = $('message'), flash = $('flash');
+
+let vHp=100, hHp=100;
+
+function wait(ms){return new Promise(r=>setTimeout(r,ms));}
+
+function setMsg(text){
+  msg.style.opacity='0';
+  setTimeout(()=>{msg.textContent=text;msg.style.opacity='1';},320);
+}
+
+function flashScreen(){
+  flash.classList.remove('go');
+  void flash.offsetWidth;
+  flash.classList.add('go');
+}
+
+function spawnBFX(text,x,y,color='#ffd700'){
+  const el=document.createElement('div');
+  el.className='bfx'; el.textContent=text;
+  el.style.left=x+'px'; el.style.top=y+'px';
+  el.style.color=color;
+  $('stage').appendChild(el);
+  setTimeout(()=>el.remove(),1000);
+}
+
+function spawnPOW(text,x,y,color='#ffd700'){
+  const el=document.createElement('div');
+  el.className='pow'; el.textContent=text;
+  el.style.left=x+'px'; el.style.top=y+'px';
+  el.style.color=color;
+  $('stage').appendChild(el);
+  setTimeout(()=>el.remove(),800);
+}
+
+function spawnRing(x,y){
+  const el=document.createElement('div');
+  el.className='ring';
+  el.style.left=x+'px'; el.style.top=y+'px';
+  $('stage').appendChild(el);
+  setTimeout(()=>el.remove(),700);
+}
+
+function spawnSparkles(cx,cy,count=20){
+  const emojis=['💖','✨','🌸','💕','⭐','🌟','🎉','🌺','💗','🎊'];
+  for(let i=0;i<count;i++){
+    const el=document.createElement('div');
+    el.className='sparkle';
+    el.textContent=emojis[i%emojis.length];
+    const angle=(Math.PI*2*i)/count+Math.random()*.5;
+    const dist=80+Math.random()*140;
+    el.style.setProperty('--tx',Math.cos(angle)*dist+'px');
+    el.style.setProperty('--ty',Math.sin(angle)*dist+'px');
+    el.style.setProperty('--rot',(Math.random()*360)+'deg');
+    el.style.left=cx+'px'; el.style.top=cy+'px';
+    el.style.animationDelay=(Math.random()*.4)+'s';
+    el.style.fontSize=(.8+Math.random())+'rem';
+    $('stage').appendChild(el);
+    setTimeout(()=>el.remove(),2200);
+  }
+}
+
+function showBubble(el,text,dur=1800){
+  el.textContent=text; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),dur);
+}
+
+function heroAnimate(cls,dur){
+  return new Promise(r=>{
+    hero.classList.remove('idle-anim');
+    hero.classList.add(cls);
+    setTimeout(()=>{ hero.classList.remove(cls); hero.classList.add('idle-anim'); r(); },dur);
+  });
+}
+
+function villainHit(){
+  villain.classList.remove('idle');
+  villain.classList.add('hit');
+  setTimeout(()=>{ villain.classList.remove('hit'); villain.classList.add('idle'); },400);
+}
+
+function heroHurt(){
+  hero.classList.remove('idle-anim');
+  hero.classList.add('hit');
+  setTimeout(()=>{ hero.classList.remove('hit'); hero.classList.add('idle-anim'); },450);
+}
+
+function setVHp(val){
+  vHp=Math.max(0,val);
+  vFill.style.width=vHp+'%';
+}
+function setHHp(val){
+  hHp=Math.max(0,val);
+  hFill.style.width=hHp+'%';
+}
+
+async function startBattle(){
+  $('startBtn').remove();
+
+  setMsg('⚡ Something dark is gathering...');
+  await wait(1000);
+
+  // Villain spawns
+  villain.classList.add('spawn');
+  await wait(200);
+  villain.classList.add('idle');
+  await wait(700);
+
+  showBubble(vBubble, 'Grr… I won\'t let Khushu rest!! 😡');
+  setMsg('😱 Oh no! Heavy Flow appears!');
+  await wait(1600);
+
+  // HP bars
+  $('hp-bars').classList.add('show');
+  await wait(500);
+
+  // Khushu enters looking sad
+  khushu.classList.add('enter');
+  setMsg('😢 Khushu is suffering...');
+  await wait(1400);
+
+  // Hero enters
+  setMsg('💪 But wait — MUNNU is here!!');
+  await wait(400);
+  hero.classList.add('enter');
+  await wait(1100);
+  hero.classList.add('idle-anim');
+
+  showBubble(hBubble, 'I won\'t let you hurt Khushu!! 💪');
+  await wait(1400);
+
+  // ── ROUND 1: Heating Pad Punch ──
+  setMsg('🔥 Round 1: HEATING PAD ATTACK!');
+  showBubble(hBubble, 'Take this! 🌡️ HEAT PUNCH!');
+  await wait(800);
+  await heroAnimate('punch', 500);
+  spawnPOW('POW!', 400, 200, '#ff6bae');
+  spawnBFX('🌡️', 430, 220);
+  spawnRing(460, 240);
+  flashScreen();
+  villainHit();
+  setVHp(75);
+  await wait(500);
+  showBubble(vBubble,'Ouch!! That stings! 😤');
+  await wait(900);
+
+  // Villain counterattacks
+  setMsg('💢 Heavy Flow strikes back!');
+  villain.classList.remove('idle');
+  villain.classList.add('shake');
+  setTimeout(()=>villain.classList.remove('shake'),600);
+  spawnBFX('💢', 250, 230, '#ff1744');
+  heroHurt();
+  setHHp(85);
+  showBubble(hBubble,'Ugh! ...but I won\'t give up! 😤');
+  await wait(1000);
+
+  // ── ROUND 2: Chocolate Bomb Kick ──
+  setMsg('🍫 Round 2: CHOCOLATE BOMB KICK!');
+  showBubble(hBubble, 'HYAAAH! Choco-Kick!! 🍫💥');
+  await wait(700);
+  await heroAnimate('kick', 600);
+  spawnPOW('WHAM!', 390, 180, '#ffd700');
+  spawnBFX('🍫', 450, 200);
+  spawnBFX('💥', 415, 185);
+  spawnRing(460, 210);
+  flashScreen();
+  villainHit();
+  setVHp(50);
+  await wait(500);
+  showBubble(vBubble,'H-How is he this strong?! 😱');
+  await wait(900);
+
+  // Villain counterattacks again
+  setMsg('💢 Heavy Flow is furious!');
+  spawnBFX('😡', 270, 220, '#ff1744');
+  heroHurt();
+  setHHp(75);
+  showBubble(hBubble,'For Khushu... I feel NO pain!! 💖');
+  await wait(1100);
+
+  // ── ROUND 3: Jump Attack ──
+  setMsg('⭐ Round 3: STAR JUMP ATTACK!!');
+  showBubble(hBubble, 'SUPER JUMP!! ⭐🚀');
+  await wait(600);
+  spawnBFX('⭐', 200, 260);
+  await heroAnimate('jump', 800);
+  spawnPOW('CRASH!!', 380, 175, '#a8edea');
+  spawnBFX('💫', 440, 195);
+  spawnBFX('🌟', 420, 215);
+  spawnRing(450, 210);
+  flashScreen();
+  villainHit();
+  setVHp(25);
+  await wait(500);
+  showBubble(vBubble,'No… I\'m running out of power!! 😰');
+  await wait(1000);
+
+  // ── ROUND 4: FINAL SPIN ATTACK ──
+  setMsg('💖 FINAL MOVE: LOVE SPIN BEAM!! 💖');
+  showBubble(hBubble, 'THIS IS FOR KHUSHU!! 💖💫💖');
+  await wait(800);
+  await heroAnimate('spin', 700);
+  spawnPOW('K.O.!!!', 360, 160, '#ff6bae');
+  spawnBFX('💖', 450, 180);
+  spawnBFX('✨', 430, 200);
+  spawnBFX('💕', 460, 165);
+  spawnBFX('🌸', 420, 195);
+  spawnRing(460, 200);
+  spawnRing(420, 220);
+  flashScreen();
+  setVHp(0);
+  await wait(200);
+
+  // Villain dies
+  setMsg('💥 HEAVY FLOW IS DEFEATED!! 🎉🎉');
+  villain.classList.remove('idle','hit');
+  villain.classList.add('die');
+  spawnSparkles(480, 250, 24);
+  spawnSparkles(300, 220, 16);
+  await wait(900);
+
+  // Happy bg + Khushu cheers
+  document.body.classList.add('happy');
+  hero.classList.remove('idle-anim','punch','kick','jump','spin');
+  hero.classList.add('celebrate');
+  showBubble(hBubble, 'We did it, Khushu!! 💖🎉');
+
+  await wait(500);
+  khushu.classList.add('happy-state');
+  $('kEye1').classList.remove('sad');
+  $('kEye2').classList.remove('sad');
+
+  spawnSparkles(600, 260, 18);
+  spawnSparkles(140, 240, 14);
+  spawnSparkles(370, 200, 20);
+  await wait(1500);
+
+  // ── KISS SCENE ──
+  setMsg('💕 Munnu runs to Khushu...');
+  hero.classList.remove('celebrate','idle-anim');
+  khushu.classList.remove('happy-state');
+  // both animations off so transitions take over
+  khushu.style.animation = 'none';
+  hero.style.animation = 'none';
+
+  // slide to center
+  hero.classList.add('move-kiss');
+  khushu.classList.add('move-kiss');
+  await wait(1300);
+
+  // lean toward each other
+  hero.classList.add('lean-right');
+  khushu.classList.add('lean-left');
+  // deepen blush
+  hero.classList.add('kissing');
+  khushu.classList.add('kissing');
+  await wait(600);
+
+  // close eyes
+  document.querySelectorAll('.h-eye').forEach(e => e.classList.add('eye-close'));
+  document.querySelectorAll('.k-eye').forEach(e => e.classList.add('eye-close'));
+  setMsg('💋 ...');
+  await wait(450);
+
+  // THE KISS 💋
+  flashScreen();
+  $('kiss-heart').classList.add('bloom');
+  $('kiss-ring').classList.add('burst');
+  await wait(250);
+  $('kiss-label').classList.add('show');
+  setMsg('💖 Munnu 💋 Khushu — always & forever 💖');
+
+  // hearts rain up
+  const rainEmojis = ['💖','💕','💗','🌸','💝','✨','🌷','💞'];
+  for(let i = 0; i < 18; i++){
+    setTimeout(()=>{
+      const el = document.createElement('div');
+      el.className = 'heart-rain';
+      el.textContent = rainEmojis[Math.floor(Math.random() * rainEmojis.length)];
+      el.style.left = (170 + Math.random() * 400) + 'px';
+      const dur = (1.6 + Math.random() * 1.2) + 's';
+      el.style.setProperty('--dur', dur);
+      el.style.setProperty('--rot', (Math.random() * 60 - 30) + 'deg');
+      el.style.animationDelay = (Math.random() * 0.4) + 's';
+      el.style.fontSize = (0.9 + Math.random() * 0.9) + 'rem';
+      $('stage').appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }, i * 160);
+  }
+
+  // extra sparkle bursts timed with rain
+  await wait(500);
+  spawnSparkles(380, 260, 26);
+  await wait(500);
+  spawnSparkles(280, 240, 14);
+  spawnSparkles(480, 240, 14);
+
+  await wait(2200);
+  $('end').classList.add('show');
+}
+</script>
+</body>
+</html>
